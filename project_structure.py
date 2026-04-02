@@ -13,7 +13,7 @@ OUTPUT_FILE = OUTPUT_DIR / "PROJECT_STRUCTURE.txt"
 # Имена файлов и расширения, которые будем читать
 CODE_EXTENSIONS = {
     # Kotlin / Gradle
-    '.kt', '.kts', '.gradle', '.gradle.kts',
+    '.kt', '.kts', '.gradle', '.gradle.kts', '.http',
     'build.gradle', 'settings.gradle', 'gradle.properties',
     # React / TypeScript / Vite / Redux
     '.ts', '.tsx', '.js', '.jsx',
