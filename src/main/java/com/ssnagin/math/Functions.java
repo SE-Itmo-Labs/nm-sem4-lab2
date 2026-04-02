@@ -1,4 +1,4 @@
-package com.ssnagin;
+package com.ssnagin.math;
 
 public class Functions {
 
