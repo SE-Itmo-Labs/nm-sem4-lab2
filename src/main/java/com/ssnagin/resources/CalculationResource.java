@@ -2,6 +2,7 @@ package com.ssnagin.resources;
 
 import com.ssnagin.NumMethods;
 import com.ssnagin.dto.*;
+import com.ssnagin.math.Func1D;
 import com.ssnagin.math.Functions;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
@@ -14,7 +15,7 @@ public class CalculationResource {
 
     @POST
     public Response calculate(CalculationRequest req) {
-        // 1. Базовая валидация
+
         if (req.getFunction() == null || req.getMethod() == null)
             return Response.status(Response.Status.BAD_REQUEST)
                     .entity(CalculationResponse.error("Функция и метод обязательны"))
@@ -27,13 +28,12 @@ public class CalculationResource {
             return buildResponse(resp);
         }
 
-        // 2. Валидация для уравнений
         if (req.getIntervalA() == null || req.getIntervalB() == null)
             return Response.status(Response.Status.BAD_REQUEST).entity(CalculationResponse.error("Нужен интервал [a, b]")).build();
         if (req.getIntervalA() >= req.getIntervalB())
             return Response.status(Response.Status.BAD_REQUEST).entity(CalculationResponse.error("a должно быть < b")).build();
 
-        Functions.Func1D func = Functions.EQUATIONS.get(req.getFunction());
+        Func1D func = Functions.EQUATIONS.get(req.getFunction());
         if (func == null)
             return Response.status(Response.Status.BAD_REQUEST).entity(CalculationResponse.error("Неизвестная функция")).build();
 
@@ -42,11 +42,9 @@ public class CalculationResource {
         double b = req.getIntervalB();
         Double x0 = req.getX0();
 
-        // 3. Выбор и запуск метода
         CalculationResponse result;
         switch (req.getMethod()) {
             case "bisection" -> result = NumMethods.bisection(func, a, b, eps);
-            case "newton" -> result = NumMethods.newton(func, x0 != null ? x0 : (a + b) / 2.0, eps);
             case "secant" -> result = NumMethods.secant(func, a, x0 != null ? x0 : b, eps);
             case "simple_iteration" -> {
                 if (x0 == null) x0 = (a + b) / 2.0;

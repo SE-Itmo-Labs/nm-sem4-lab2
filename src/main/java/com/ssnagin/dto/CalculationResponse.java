@@ -2,6 +2,7 @@ package com.ssnagin.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
+import java.util.Map;
 
 public class CalculationResponse {
 
@@ -20,10 +21,11 @@ public class CalculationResponse {
     // Constructors
     public CalculationResponse() {}
 
-    public static CalculationResponse success(ResultData data) {
+    public static CalculationResponse success(ResultData data, List<IterationStep> steps) {
         CalculationResponse resp = new CalculationResponse();
         resp.success = true;
         resp.data = data;
+        resp.iterations = steps;
         return resp;
     }
 

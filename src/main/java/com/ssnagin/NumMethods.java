@@ -1,15 +1,49 @@
 package com.ssnagin;
 
 import com.ssnagin.dto.*;
+import com.ssnagin.math.Func1D;
 import com.ssnagin.math.Functions;
+
 import java.util.*;
 
 public class NumMethods {
     private static final int MAX_ITERATIONS = 10000;
 
-    public static CalculationResponse bisection(Functions.Func1D f, double a, double b, double eps) {
-        if (f.apply(a) * f.apply(b) > 0)
-            return CalculationResponse.error("На интервале нет корня (f(a)*f(b) > 0).");
+    public static int getRootsAmount(Func1D f, double a, double b, double eps) {
+        int result = 0;
+
+        double temp_a = a;
+        double temp_b = b;
+
+        double value = a;
+
+        while (temp_a < temp_b) {
+
+            temp_a += eps;
+
+            if (value * f.apply(temp_a) < 0) {
+                result++;
+            }
+
+            if (result > 1) {
+                result = -1;
+                break;
+            }
+
+            value = f.apply(temp_a);
+        }
+
+        return result;
+    }
+
+    public static CalculationResponse bisection(Func1D f, double a, double b, double eps) {
+
+//        if (f.apply(a) * f.apply(b) > 0)
+//            return CalculationResponse.error("На интервале нет корня (f(a)*f(b) > 0).");
+
+        if (getRootsAmount(f, a, b, eps) != 1) {
+            return CalculationResponse.error("На интервале либо корней несколько, либо их не существует вовсе");
+        }
 
         List<IterationStep> steps = new ArrayList<>();
         int iter = 0;
@@ -35,43 +69,15 @@ public class NumMethods {
         data.setIterationsCount(iter);
         data.setFinalError((b - a) / 2.0);
         data.setMethod("bisection");
-        return CalculationResponse.success(data);
+        return CalculationResponse.success(data, steps);
     }
 
-    public static CalculationResponse newton(Functions.Func1D f, double x0, double eps) {
-        List<IterationStep> steps = new ArrayList<>();
-        double xCurr = x0;
-        int iter = 0;
+    public static CalculationResponse secant(Func1D f, double x0, double x1, double eps) {
 
-        while (iter < MAX_ITERATIONS) {
-            iter++;
-            double fx = f.apply(xCurr);
-            double dfx = f.derivative(xCurr);
-
-            if (Math.abs(dfx) < 1e-12) return CalculationResponse.error("Производная близка к нулю. Выберите другое начальное приближение.");
-
-            double xNext = xCurr - fx / dfx;
-            double diff = Math.abs(xNext - xCurr);
-            Map<String, Double> step = Map.of("xk", xCurr, "f(xk)", fx, "f'(xk)", dfx, "x(k+1)", xNext);
-            steps.add(new IterationStep(iter, step, diff));
-
-            if (diff < eps) {
-                xCurr = xNext;
-                break;
-            }
-            xCurr = xNext;
+        if (getRootsAmount(f, x0, x1, eps) != 1) {
+            return CalculationResponse.error("На интервале либо корней несколько, либо их не существует вовсе");
         }
 
-        ResultData data = new ResultData();
-        data.setRoot(xCurr);
-        data.setfValue(f.apply(xCurr));
-        data.setIterationsCount(iter);
-        data.setFinalError(Math.abs(f.apply(xCurr)));
-        data.setMethod("newton");
-        return CalculationResponse.success(data);
-    }
-
-    public static CalculationResponse secant(Functions.Func1D f, double x0, double x1, double eps) {
         List<IterationStep> steps = new ArrayList<>();
         int iter = 0;
         double xPrev = x0, xCurr = x1;
@@ -103,11 +109,11 @@ public class NumMethods {
         data.setIterationsCount(iter);
         data.setFinalError(Math.abs(f.apply(xCurr)));
         data.setMethod("secant");
-        return CalculationResponse.success(data);
+        return CalculationResponse.success(data, steps);
     }
 
-    public static CalculationResponse simpleIteration(Functions.Func1D f, double a, double b, double x0, double eps) {
-        // Автоматический подбор lambda = -sign(f'(mid)) / max|f'(x)| на [a,b]
+    public static CalculationResponse simpleIteration(Func1D f, double a, double b, double x0, double eps) {
+
         double maxDeriv = 0.0;
         int stepsScan = 1000;
         for (int i = 0; i <= stepsScan; i++) {
@@ -126,7 +132,9 @@ public class NumMethods {
             double fx = f.apply(xCurr);
             double xNext = xCurr + lambda * fx;
             double diff = Math.abs(xNext - xCurr);
+
             Map<String, Double> step = Map.of("xk", xCurr, "x(k+1)", xNext, "phi(xk)", xNext, "f(x(k+1))", f.apply(xNext));
+
             steps.add(new IterationStep(iter, step, diff));
 
             if (diff < eps) {
@@ -137,14 +145,17 @@ public class NumMethods {
         }
 
         ResultData data = new ResultData();
+
         data.setRoot(xCurr);
         data.setfValue(f.apply(xCurr));
         data.setIterationsCount(iter);
         data.setFinalError(Math.abs(f.apply(xCurr)));
         data.setMethod("simple_iteration");
-        return CalculationResponse.success(data);
+
+        return CalculationResponse.success(data, steps);
     }
 
+    // Ньютон
     public static CalculationResponse solveSystemIter(double x0, double y0, double eps) {
         List<IterationStep> steps = new ArrayList<>();
         double x = x0, y = y0;
@@ -180,6 +191,6 @@ public class NumMethods {
         ));
         data.setMethod("simple_iteration");
         data.setFunction("sys13");
-        return CalculationResponse.success(data);
+        return CalculationResponse.success(data, steps);
     }
 }
