@@ -4,7 +4,6 @@ import java.util.Map;
 
 public class Functions {
 
-    /** Интерфейс для функции одной переменной с производными */
     public interface Func1D {
         double apply(double x);
         double derivative(double x);
@@ -12,7 +11,7 @@ public class Functions {
         String description();
     }
 
-    /** g1: f(x) = 0.4x⁴ - (x - 0.1)² + 0.2 */
+    /** g1: f(x) = 0.4x^4 - (x - 0.1)^2 + 0.2 */
     public static final Func1D FUNC_G1 = new Func1D() {
         @Override
         public double apply(double x) {
@@ -20,21 +19,21 @@ public class Functions {
         }
         @Override
         public double derivative(double x) {
-            // f'(x) = 1.6x³ - 2(x - 0.1) = 1.6x³ - 2x + 0.2
+            // f'(x) = 1.6x^3 - 2(x - 0.1) = 1.6x^3 - 2x + 0.2
             return 1.6 * Math.pow(x, 3) - 2 * x + 0.2;
         }
         @Override
         public double secondDerivative(double x) {
-            // f''(x) = 4.8x² - 2
+            // f''(x) = 4.8x^2 - 2
             return 4.8 * Math.pow(x, 2) - 2;
         }
         @Override
         public String description() {
-            return "0.4x⁴ - (x - 0.1)² + 0.2";
+            return "0.4x^2 - (x - 0.1)^2 + 0.2";
         }
     };
 
-    /** g2: f(x) = e^x + 4x² - 22.8x */
+    /** g2: f(x) = e^x + 4x^2 - 22.8x */
     public static final Func1D FUNC_G2 = new Func1D() {
         @Override
         public double apply(double x) {
@@ -50,11 +49,11 @@ public class Functions {
         }
         @Override
         public String description() {
-            return "e^x + 4x² - 22.8x";
+            return "e^x + 4x^2 - 22.8x";
         }
     };
 
-    /** g3: f(x) = sin(x²) + 0.3x */
+    /** g3: f(x) = sin(x^2) + 0.3x */
     public static final Func1D FUNC_G3 = new Func1D() {
         @Override
         public double apply(double x) {
@@ -62,17 +61,17 @@ public class Functions {
         }
         @Override
         public double derivative(double x) {
-            // цепное правило: d/dx[sin(x²)] = cos(x²) * 2x
+            // цепное правило: d/dx[sin(x^2)] = cos(x^2) * 2x
             return 2 * x * Math.cos(Math.pow(x, 2)) + 0.3;
         }
         @Override
         public double secondDerivative(double x) {
-            // d/dx[2x*cos(x²) + 0.3] = 2*cos(x²) - 4x²*sin(x²)
+            // d/dx[2x*cos(x^2) + 0.3] = 2*cos(x^2) - 4x^2*sin(x^2)
             return 2 * Math.cos(Math.pow(x, 2)) - 4 * Math.pow(x, 2) * Math.sin(Math.pow(x, 2));
         }
         @Override
         public String description() {
-            return "sin(x²) + 0.3x";
+            return "sin(x^2) + 0.3x";
         }
     };
 
