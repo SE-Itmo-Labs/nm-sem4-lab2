@@ -20,7 +20,7 @@ dependencies {
     compileOnly("jakarta.servlet:jakarta.servlet-api:6.0.0")
 
     // Jackson
-    implementation("com.fasterxml.jackson.jaxrs:jackson-jaxrs-json-provider:2.15.2")
+    implementation("com.fasterxml.jackson.jakarta.rs:jackson-jakarta-rs-json-provider:2.15.2")
     implementation("com.fasterxml.jackson.core:jackson-databind:2.15.2")
 
 //    testImplementation("org.glassfish.jersey.containers:jersey-container-servlet:3.1.3")
@@ -46,6 +46,7 @@ java {
 }
 
 tasks.war {
-    webAppDirectory = file("src/main/webapp")
-    archiveFileName.set("nm-sem4-lab2.war")
+    webAppDirectory = file("src/main/resources/webapp")
+    archiveVersion.set("")
+    archiveFileName.set("lab5.war")
 }

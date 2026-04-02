@@ -1,7 +1,7 @@
 package com.ssnagin;
 
+import com.ssnagin.filters.CORSFilter;
 import com.ssnagin.resources.CalculationResource;
-import com.fasterxml.jackson.jaxrs.json.JacksonJsonProvider;
 import jakarta.ws.rs.ApplicationPath;
 import jakarta.ws.rs.core.Application;
 
@@ -17,10 +17,7 @@ public class RootApplication extends Application {
 
         // Ресурсы
         resources.add(CalculationResource.class);
-
-        // JSON провайдер
-        resources.add(JacksonJsonProvider.class);
-
+        resources.add(CORSFilter.class);
         return resources;
     }
 }

@@ -1,0 +1,26 @@
+### POST /api/calculate - тест метода бисекции
+POST http://itmo.ssngn.ru/lab5/api/calculate
+Content-Type: application/json
+
+{
+  "function": "g1",
+  "method": "bisection",
+  "intervalA": -9,
+  "intervalB": -4,
+  "epsilon": 0.0001
+}
+
+### GET /api/calculate/functions - получить список функций
+GET http://itmo.ssngn.ru/lab5/api/calculate/functions
+
+### POST /api/calculate - тест системы уравнений
+POST http://itmo.ssngn.ru/lab5/api/calculate
+Content-Type: application/json
+
+{
+  "function": "sys13",
+  "method": "simple_iteration",
+  "x0": 1.0,
+  "y0": 0.0,
+  "epsilon": 0.001
+}
