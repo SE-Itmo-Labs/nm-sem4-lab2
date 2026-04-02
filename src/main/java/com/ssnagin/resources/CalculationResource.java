@@ -1,7 +1,8 @@
 package com.ssnagin.resources;
 
-
+import com.ssnagin.NumMethods;
 import com.ssnagin.dto.*;
+import com.ssnagin.math.Functions;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
@@ -12,38 +13,49 @@ import jakarta.ws.rs.core.Response;
 public class CalculationResource {
 
     @POST
-    public Response calculate(CalculationRequest request) {
-        // Валидация базовых параметров
-        if (request.getFunction() == null || request.getFunction().isEmpty()) {
+    public Response calculate(CalculationRequest req) {
+        // 1. Базовая валидация
+        if (req.getFunction() == null || req.getMethod() == null)
             return Response.status(Response.Status.BAD_REQUEST)
-                    .entity(CalculationResponse.error("Function not specified"))
+                    .entity(CalculationResponse.error("Функция и метод обязательны"))
                     .build();
+
+        if ("sys13".equals(req.getFunction())) {
+            if (req.getX0() == null || req.getY0() == null)
+                return Response.status(Response.Status.BAD_REQUEST).entity(CalculationResponse.error("Для системы нужны x0 и y0")).build();
+            CalculationResponse resp = NumMethods.solveSystemIter(req.getX0(), req.getY0(), req.getEpsilon() != null ? req.getEpsilon() : 1e-4);
+            return buildResponse(resp);
         }
 
-        if (request.getMethod() == null || request.getMethod().isEmpty()) {
-            return Response.status(Response.Status.BAD_REQUEST)
-                    .entity(CalculationResponse.error("Method not specified"))
-                    .build();
-        }
+        // 2. Валидация для уравнений
+        if (req.getIntervalA() == null || req.getIntervalB() == null)
+            return Response.status(Response.Status.BAD_REQUEST).entity(CalculationResponse.error("Нужен интервал [a, b]")).build();
+        if (req.getIntervalA() >= req.getIntervalB())
+            return Response.status(Response.Status.BAD_REQUEST).entity(CalculationResponse.error("a должно быть < b")).build();
 
-        // Для уравнений проверяем интервал
-        if (!"sys13".equals(request.getFunction())) {
-            if (request.getIntervalA() == null || request.getIntervalB() == null) {
-                return Response.status(Response.Status.BAD_REQUEST)
-                        .entity(CalculationResponse.error("Interval [a, b] required for equation solving"))
-                        .build();
+        Functions.Func1D func = Functions.EQUATIONS.get(req.getFunction());
+        if (func == null)
+            return Response.status(Response.Status.BAD_REQUEST).entity(CalculationResponse.error("Неизвестная функция")).build();
+
+        double eps = req.getEpsilon() != null ? req.getEpsilon() : 1e-4;
+        double a = req.getIntervalA();
+        double b = req.getIntervalB();
+        Double x0 = req.getX0();
+
+        // 3. Выбор и запуск метода
+        CalculationResponse result;
+        switch (req.getMethod()) {
+            case "bisection" -> result = NumMethods.bisection(func, a, b, eps);
+            case "newton" -> result = NumMethods.newton(func, x0 != null ? x0 : (a + b) / 2.0, eps);
+            case "secant" -> result = NumMethods.secant(func, a, x0 != null ? x0 : b, eps);
+            case "simple_iteration" -> {
+                if (x0 == null) x0 = (a + b) / 2.0;
+                result = NumMethods.simpleIteration(func, a, b, x0, eps);
             }
-            if (request.getIntervalA() >= request.getIntervalB()) {
-                return Response.status(Response.Status.BAD_REQUEST)
-                        .entity(CalculationResponse.error("Invalid interval: a must be < b"))
-                        .build();
-            }
+            default -> { return Response.status(Response.Status.BAD_REQUEST).entity(CalculationResponse.error("Неизвестный метод")).build(); }
         }
 
-        // MOCK-ответы для варианта 13
-        CalculationResponse response = generateMockResponse(request);
-
-        return Response.ok(response).build();
+        return buildResponse(result);
     }
 
     @GET
@@ -58,53 +70,15 @@ public class CalculationResource {
         return Response.ok(new MethodsListResponse()).build();
     }
 
-    /**
-     * Генерация мок-ответов для варианта 13
-     */
-    private CalculationResponse generateMockResponse(CalculationRequest req) {
-        ResultData data = new ResultData();
-        data.setMethod(req.getMethod());
-        data.setFunction(req.getFunction());
-        data.setFinalError(req.getEpsilon() != null ? req.getEpsilon() : 0.0001);
-        data.setIterationsCount((int) (Math.random() * 10) + 3); // 3-12 итераций
-
-        // Мок-значения корней для функции варианта 13:
-        // f(x) = x³ + 4.81x² - 17.37x + 5.38
-        // Корни примерно: x₁ ≈ -7.291, x₂ ≈ 0.345, x₃ ≈ 2.136
-
-        if ("sys13".equals(req.getFunction())) {
-            // Система: { sin(y+2x)=2; y+cos(x-1)=0.7 }
-            // Решение: x ≈ 1.146, y ≈ -0.289
-            data.setSolution(new SystemSolution(1.146, -0.289));
-            data.setfValue(null);
-        } else {
-            // Определяем, какой корень ищем по интервалу
-            Double a = req.getIntervalA();
-            Double b = req.getIntervalB();
-            Double mockRoot, mockFValue;
-
-            if (a < -4 && b > -4) {
-                // Интервал для первого корня [-9, -4]
-                mockRoot = -7.291;
-                mockFValue = 0.0001;
-            } else if (a < 1.5 && b > -4) {
-                // Интервал для второго корня [-4, 1.5]
-                mockRoot = 0.345;
-                mockFValue = -0.0002;
-            } else if (a >= 1.5) {
-                // Интервал для третьего корня [1.5, 5]
-                mockRoot = 2.136;
-                mockFValue = 0.00005;
-            } else {
-                // Дефолтное значение
-                mockRoot = 1.2345;
-                mockFValue = 0.0001;
-            }
-
-            data.setRoot(mockRoot);
-            data.setfValue(mockFValue);
+    private Response buildResponse(CalculationResponse resp) {
+        if (resp.isSuccess()) {
+            return Response.ok(resp).build();
         }
+        return Response.status(Response.Status.BAD_REQUEST).entity(resp).build();
+    }
 
-        return CalculationResponse.success(data);
+    public static CalculationResponse success(ResultData data) {
+        CalculationResponse resp = success(data);
+        return resp;
     }
 }
