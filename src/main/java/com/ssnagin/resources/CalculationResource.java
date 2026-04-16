@@ -45,23 +45,13 @@ public class CalculationResource {
                 ).build();
             }
             
-            CalculationResponse resp;
-            if ("newton".equals(req.getMethod())) {
-                resp = NumMethods.solveSystemNewton(
-                    sysFunc,
-                    req.getX0(), 
-                    req.getY0(), 
-                    req.getEpsilon() != null ? req.getEpsilon() : 1e-4
-                );
-            } else {
-                resp = NumMethods.solveSystemIter(
-                    sysFunc,
-                    req.getX0(), 
-                    req.getY0(), 
-                    req.getEpsilon() != null ? req.getEpsilon() : 1e-4
-                );
-            }
-            
+            CalculationResponse resp = NumMethods.solveSystemNewton(
+                sysFunc,
+                req.getX0(), 
+                req.getY0(), 
+                req.getEpsilon() != null ? req.getEpsilon() : 1e-4
+            );
+
             return buildResponse(resp);
         }
 

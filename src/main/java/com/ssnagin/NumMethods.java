@@ -11,7 +11,6 @@ import com.ssnagin.dto.ResultData;
 import com.ssnagin.dto.SystemSolution;
 import com.ssnagin.math.Func1D;
 import com.ssnagin.math.Func2D;
-import com.ssnagin.math.Functions;
 
 public class NumMethods {
     private static final int MAX_ITERATIONS = 10000;
@@ -163,53 +162,6 @@ public class NumMethods {
     }
 
     // Ньютон
-    public static CalculationResponse solveSystemIter(Func2D f, double x0, double y0, double eps) {
-        List<IterationStep> steps = new ArrayList<>();
-        double x = x0, y = y0;
-        int iter = 0;
-
-        while (iter < MAX_ITERATIONS) {
-            iter++;
-            double xNext = f.phiSysX(x, y);
-            double yNext = f.phiSysY(x, y);
-
-            double dx = Math.abs(xNext - x);
-            double dy = Math.abs(yNext - y);
-            double maxDiff = Math.max(dx, dy);
-
-            Map<String, Double> step = new LinkedHashMap<>();
-
-            step.put("xk", x); 
-            step.put("yk", y);
-            
-            step.put("x(k+1)", xNext);
-            step.put("y(k+1)", yNext);
-
-            steps.add(new IterationStep(iter, step, maxDiff));
-
-            if (maxDiff < eps) {
-                x = xNext; y = yNext;
-                break;
-            }
-            x = xNext; y = yNext;
-        }
-
-        ResultData data = new ResultData();
-        data.setSolution(new SystemSolution(x, y));
-
-        data.setIterationsCount(iter);
-
-        data.setFinalError(Math.max(
-                Math.abs(Functions.fSys1(x, y)),
-                Math.abs(Functions.fSys2(x, y))
-        ));
-
-        data.setMethod("simple_iteration");
-        data.setFunction(f.name());
-
-        return CalculationResponse.success(data, steps);
-    }
-
     public static CalculationResponse solveSystemNewton(Func2D f, double x0, double y0, double eps) {
 
         List<IterationStep> steps = new ArrayList<>();
