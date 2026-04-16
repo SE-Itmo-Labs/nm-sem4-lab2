@@ -24,11 +24,17 @@ public class NumMethods {
 
         double prevValue = f.apply(a);
 
+        if (prevValue == 0) {
+            result++;
+        }
+
         for (int i = 1; i <= scanSteps; i++) {
             double x = a + i * step;
             double currValue = f.apply(x);
 
             if (prevValue * currValue < 0) {
+                result++;
+            } else if (currValue == 0) {
                 result++;
             }
 
@@ -41,7 +47,28 @@ public class NumMethods {
         return result;
     }
 
+    public static double getMaxPhiDerivative(Func1D f, double a, double b) {
+        double maxDeriv = 0.0;
+
+        int steps = 1000;
+
+        double step = (b - a) / steps;
+
+        for (int i = 0; i <= steps; i++) {
+
+            double x = a + i * step;
+            double deriv = Math.abs(f.derivative(x));
+            maxDeriv = Math.max(maxDeriv, deriv);
+        }
+
+        return maxDeriv;
+    }
+
     public static CalculationResponse bisection(Func1D f, double a, double b, double eps) {
+
+        if (b - a > 100) {
+            return CalculationResponse.error("Выберите интервал по модулю не превышающий 100");
+        }
 
         int amount = getRootsAmount(f, a, b, eps);
 
@@ -63,6 +90,10 @@ public class NumMethods {
             
             stepData.put("a", a); stepData.put("b", b); stepData.put("x_mid", mid); stepData.put("f(x)", fMid);
             steps.add(new IterationStep(iter, stepData, (b - a) / 2.0));
+
+            if (Math.abs(fMid) < eps) {
+                break;
+            }
 
             if (f.apply(a) * fMid < 0) b = mid;
 
@@ -98,19 +129,20 @@ public class NumMethods {
             double fCurr = f.apply(xCurr);
             double denom = fCurr - fPrev;
 
-            if (Math.abs(denom) < 1e-12) return CalculationResponse.error("Деление на ноль. Точки слишком близко.");
+            if (Math.abs(denom) < 1e-15) return CalculationResponse.error("Деление на ноль. Точки слишком близко.");
 
             double xNext = xCurr - fCurr * (xCurr - xPrev) / denom;
             double diff = Math.abs(xNext - xCurr);
+            
             Map<String, Double> step = Map.of("x(k-1)", xPrev, "xk", xCurr, "x(k+1)", xNext, "f(x(k+1))", f.apply(xNext));
             steps.add(new IterationStep(iter, step, diff));
 
-            if (diff < eps) {
-                xCurr = xNext;
-                break;
-            }
             xPrev = xCurr;
             xCurr = xNext;
+            
+            if (diff < eps) {
+                break;
+            }
         }
 
         ResultData data = new ResultData();
@@ -123,21 +155,41 @@ public class NumMethods {
     }
 
     public static CalculationResponse simpleIteration(Func1D f, double a, double b, double x0, double eps) {
-
+        if (b - a > 100) {
+            return CalculationResponse.error("Выберите интервал по модулю не превышающий 100");
+        }
+        
         int amount = getRootsAmount(f, a, b, eps);
-
         if (amount != 1) {
             return CalculationResponse.error("На интервале либо корней несколько, либо их не существует вовсе: " + amount);
         }
 
-        double maxDeriv = 0.0;
+        // max|f'(x)|
+        double maxFPrime = 0.0;
         int stepsScan = 1000;
         for (int i = 0; i <= stepsScan; i++) {
             double x = a + (b - a) * i / stepsScan;
-            maxDeriv = Math.max(maxDeriv, Math.abs(f.derivative(x)));
+            maxFPrime = Math.max(maxFPrime, Math.abs(f.derivative(x)));
         }
-        if (maxDeriv < 1e-9) return CalculationResponse.error("Производная равна нулю на интервале.");
-        double lambda = -Math.signum(f.derivative((a + b) / 2.0)) / maxDeriv;
+
+        if (maxFPrime < 1e-9) {
+            return CalculationResponse.error("Производная f'(x) близка к нулю на интервале.");
+        }
+
+        double lambda = -Math.signum(f.derivative((a + b) / 2.0)) / maxFPrime;
+
+        double maxPhiPrime = 0.0;
+        for (int i = 0; i <= stepsScan; i++) {
+            double x = a + (b - a) * i / stepsScan;
+            double phiPrime = Math.abs(1 + lambda * f.derivative(x));
+            maxPhiPrime = Math.max(maxPhiPrime, phiPrime);
+        }
+
+        if (maxPhiPrime >= 1.0) {
+            return CalculationResponse.error(
+                "Условие сходимости не выполняется: max|phi'(x)| = " + maxPhiPrime + " >= 1"
+            );
+        }
 
         List<IterationStep> steps = new ArrayList<>();
         double xCurr = x0;
@@ -149,7 +201,12 @@ public class NumMethods {
             double xNext = xCurr + lambda * fx;
             double diff = Math.abs(xNext - xCurr);
 
-            Map<String, Double> step = Map.of("xk", xCurr, "x(k+1)", xNext, "phi(xk)", xNext, "f(x(k+1))", f.apply(xNext));
+            Map<String, Double> step = Map.of(
+                "xk", xCurr, 
+                "x(k+1)", xNext, 
+                "phi(xk)", xNext,
+                "f(x(k+1))", f.apply(xNext)
+            );
 
             steps.add(new IterationStep(iter, step, diff));
 
@@ -161,7 +218,6 @@ public class NumMethods {
         }
 
         ResultData data = new ResultData();
-
         data.setRoot(xCurr);
         data.setFValue(f.apply(xCurr));
         data.setIterationsCount(iter);
@@ -194,7 +250,6 @@ public class NumMethods {
                 return CalculationResponse.error("Определитель Якобиана близок к нулю, метод расходится.");
             }
 
-            // Решение системы линейных уравнений по правилу Крамера (для поправок)
             double dx = (-f1 * df2dy + f2 * df1dy) / det;
             double dy = (-df1dx * f2 + df2dx * f1) / det;
 
