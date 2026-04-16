@@ -23,6 +23,12 @@ dependencies {
     implementation("com.fasterxml.jackson.jakarta.rs:jackson-jakarta-rs-json-provider:2.15.2")
     implementation("com.fasterxml.jackson.core:jackson-databind:2.15.2")
 
+    compileOnly("org.projectlombok:lombok:1.18.44")
+    annotationProcessor("org.projectlombok:lombok:1.18.44")
+
+    testCompileOnly("org.projectlombok:lombok:1.18.44")
+    testAnnotationProcessor("org.projectlombok:lombok:1.18.44")
+
 //    testImplementation("org.glassfish.jersey.containers:jersey-container-servlet:3.1.3")
 //    testImplementation("org.glassfish.jersey.inject:jersey-hk2:3.1.3")
 //    testImplementation("org.eclipse.jetty:jetty-server:11.0.15")

@@ -1,7 +1,12 @@
 package com.ssnagin.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.Setter;
 
+@Getter
+@Setter
 public class CalculationRequest {
 
     @JsonProperty("function")
@@ -24,26 +29,4 @@ public class CalculationRequest {
 
     @JsonProperty("epsilon")
     private Double epsilon;
-
-    // Getters and Setters
-    public String getFunction() { return function; }
-    public void setFunction(String function) { this.function = function; }
-
-    public String getMethod() { return method; }
-    public void setMethod(String method) { this.method = method; }
-
-    public Double getIntervalA() { return intervalA; }
-    public void setIntervalA(Double intervalA) { this.intervalA = intervalA; }
-
-    public Double getIntervalB() { return intervalB; }
-    public void setIntervalB(Double intervalB) { this.intervalB = intervalB; }
-
-    public Double getX0() { return x0; }
-    public void setX0(Double x0) { this.x0 = x0; }
-
-    public Double getY0() { return y0; }
-    public void setY0(Double y0) { this.y0 = y0; }
-
-    public Double getEpsilon() { return epsilon; }
-    public void setEpsilon(Double epsilon) { this.epsilon = epsilon; }
 }

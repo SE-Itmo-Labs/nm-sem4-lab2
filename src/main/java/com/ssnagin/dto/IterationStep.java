@@ -2,6 +2,11 @@ package com.ssnagin.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter
+@Setter
 public class IterationStep {
 
     @JsonProperty("step")
@@ -20,14 +25,4 @@ public class IterationStep {
         this.values = values;
         this.error = error;
     }
-
-    // Getters and Setters
-    public Integer getStep() { return step; }
-    public void setStep(Integer step) { this.step = step; }
-
-    public Object getValues() { return values; }
-    public void setValues(Object values) { this.values = values; }
-
-    public Double getError() { return error; }
-    public void setError(Double error) { this.error = error; }
 }

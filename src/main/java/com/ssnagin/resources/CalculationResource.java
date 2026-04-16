@@ -30,6 +30,7 @@ public class CalculationResource {
 
         if (req.getIntervalA() == null || req.getIntervalB() == null)
             return Response.status(Response.Status.BAD_REQUEST).entity(CalculationResponse.error("Нужен интервал [a, b]")).build();
+
         if (req.getIntervalA() >= req.getIntervalB())
             return Response.status(Response.Status.BAD_REQUEST).entity(CalculationResponse.error("a должно быть < b")).build();
 
@@ -45,7 +46,7 @@ public class CalculationResource {
         CalculationResponse result;
         switch (req.getMethod()) {
             case "bisection" -> result = NumMethods.bisection(func, a, b, eps);
-            case "secant" -> result = NumMethods.secant(func, a, x0 != null ? x0 : b, eps);
+            case "secant" -> result = NumMethods.secant(func, a, b, eps);
             case "simple_iteration" -> {
                 if (x0 == null) x0 = (a + b) / 2.0;
                 result = NumMethods.simpleIteration(func, a, b, x0, eps);

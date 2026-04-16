@@ -1,8 +1,14 @@
 package com.ssnagin.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.Setter;
+
 import java.util.List;
 
+@Getter
+@Setter
 public class FunctionsListResponse {
 
     @JsonProperty("functions")
@@ -25,6 +31,8 @@ public class FunctionsListResponse {
     public List<FunctionInfo> getFunctions() { return functions; }
     public void setFunctions(List<FunctionInfo> functions) { this.functions = functions; }
 
+    @Getter
+    @Setter
     public static class FunctionInfo {
         @JsonProperty("id")
         private String id;
@@ -41,11 +49,5 @@ public class FunctionsListResponse {
             this.description = description;
             this.knownRoots = knownRoots;
         }
-
-        // Getters
-        public String getId() { return id; }
-        public String getName() { return name; }
-        public String getDescription() { return description; }
-        public double[] getKnownRoots() { return knownRoots; }
     }
 }

@@ -82,6 +82,4 @@ public class Functions {
     public static double phiSysY(double x, double y) { return 0.7 - Math.cos(x - 1.0); }
     public static double fSys1(double x, double y) { return Math.sin(y) + 2 * x - 2.0; }
     public static double fSys2(double x, double y) { return y + Math.cos(x - 1.0) - 0.7; }
-
-
 }

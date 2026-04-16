@@ -1,7 +1,12 @@
 package com.ssnagin.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.Setter;
 
+@Getter
+@Setter
 public class SystemSolution {
 
     @JsonProperty("x")
@@ -16,11 +21,4 @@ public class SystemSolution {
         this.x = x;
         this.y = y;
     }
-
-    // Getters and Setters
-    public Double getX() { return x; }
-    public void setX(Double x) { this.x = x; }
-
-    public Double getY() { return y; }
-    public void setY(Double y) { this.y = y; }
 }

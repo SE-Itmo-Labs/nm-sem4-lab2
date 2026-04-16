@@ -1,36 +1,41 @@
 package com.ssnagin;
 
-import com.ssnagin.dto.*;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import com.ssnagin.dto.CalculationResponse;
+import com.ssnagin.dto.IterationStep;
+import com.ssnagin.dto.ResultData;
+import com.ssnagin.dto.SystemSolution;
 import com.ssnagin.math.Func1D;
 import com.ssnagin.math.Functions;
-
-import java.util.*;
 
 public class NumMethods {
     private static final int MAX_ITERATIONS = 10000;
 
     public static int getRootsAmount(Func1D f, double a, double b, double eps) {
+
         int result = 0;
 
-        double temp_a = a;
-        double temp_b = b;
+        int scanSteps = 1000;
+        double step = (b - a) / scanSteps;
 
-        double value = a;
+        double prevValue = f.apply(a);
 
-        while (temp_a < temp_b) {
+        for (int i = 1; i <= scanSteps; i++) {
+            double x = a + i * step;
+            double currValue = f.apply(x);
 
-            temp_a += eps;
-
-            if (value * f.apply(temp_a) < 0) {
+            if (prevValue * currValue < 0) {
                 result++;
             }
 
-            if (result > 1) {
-                result = -1;
-                break;
-            }
+//            System.out.println(prevValue + " " + currValue + " " + x + " ");
+//            System.out.println("A: " + a + " B:" + b );
 
-            value = f.apply(temp_a);
+            prevValue = currValue;
         }
 
         return result;
@@ -38,11 +43,10 @@ public class NumMethods {
 
     public static CalculationResponse bisection(Func1D f, double a, double b, double eps) {
 
-//        if (f.apply(a) * f.apply(b) > 0)
-//            return CalculationResponse.error("На интервале нет корня (f(a)*f(b) > 0).");
+        int test = getRootsAmount(f, a, b, eps);
 
-        if (getRootsAmount(f, a, b, eps) != 1) {
-            return CalculationResponse.error("На интервале либо корней несколько, либо их не существует вовсе");
+        if (test != 1) {
+            return CalculationResponse.error("На интервале либо корней несколько, либо их не существует вовсе: " + test);
         }
 
         List<IterationStep> steps = new ArrayList<>();
@@ -65,7 +69,7 @@ public class NumMethods {
 
         ResultData data = new ResultData();
         data.setRoot(mid);
-        data.setfValue(f.apply(mid));
+        data.setFValue(f.apply(mid));
         data.setIterationsCount(iter);
         data.setFinalError((b - a) / 2.0);
         data.setMethod("bisection");
@@ -74,8 +78,10 @@ public class NumMethods {
 
     public static CalculationResponse secant(Func1D f, double x0, double x1, double eps) {
 
-        if (getRootsAmount(f, x0, x1, eps) != 1) {
-            return CalculationResponse.error("На интервале либо корней несколько, либо их не существует вовсе");
+        int test = getRootsAmount(f, x0, x1, eps);
+
+        if (test != 1) {
+            return CalculationResponse.error("На интервале либо корней несколько, либо их не существует вовсе: " + test);
         }
 
         List<IterationStep> steps = new ArrayList<>();
@@ -105,7 +111,7 @@ public class NumMethods {
 
         ResultData data = new ResultData();
         data.setRoot(xCurr);
-        data.setfValue(f.apply(xCurr));
+        data.setFValue(f.apply(xCurr));
         data.setIterationsCount(iter);
         data.setFinalError(Math.abs(f.apply(xCurr)));
         data.setMethod("secant");
@@ -147,7 +153,7 @@ public class NumMethods {
         ResultData data = new ResultData();
 
         data.setRoot(xCurr);
-        data.setfValue(f.apply(xCurr));
+        data.setFValue(f.apply(xCurr));
         data.setIterationsCount(iter);
         data.setFinalError(Math.abs(f.apply(xCurr)));
         data.setMethod("simple_iteration");

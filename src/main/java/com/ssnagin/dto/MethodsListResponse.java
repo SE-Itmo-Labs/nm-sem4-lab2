@@ -1,8 +1,13 @@
 package com.ssnagin.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.Setter;
+
 import java.util.List;
 
+@Getter(AccessLevel.PRIVATE)
 public class MethodsListResponse {
 
     @JsonProperty("equationMethods")
@@ -24,6 +29,7 @@ public class MethodsListResponse {
         );
     }
 
+    @Getter
     public static class MethodInfo {
         @JsonProperty("id")
         private String id;
@@ -37,14 +43,5 @@ public class MethodsListResponse {
             this.name = name;
             this.requirements = requirements;
         }
-
-        // Getters
-        public String getId() { return id; }
-        public String getName() { return name; }
-        public String getRequirements() { return requirements; }
     }
-
-    // Getters
-    public List<MethodInfo> getEquationMethods() { return equationMethods; }
-    public List<MethodInfo> getSystemMethods() { return systemMethods; }
 }
