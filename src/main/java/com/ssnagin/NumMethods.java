@@ -10,6 +10,7 @@ import com.ssnagin.dto.IterationStep;
 import com.ssnagin.dto.ResultData;
 import com.ssnagin.dto.SystemSolution;
 import com.ssnagin.math.Func1D;
+import com.ssnagin.math.Func2D;
 import com.ssnagin.math.Functions;
 
 public class NumMethods {
@@ -162,23 +163,28 @@ public class NumMethods {
     }
 
     // Ньютон
-    public static CalculationResponse solveSystemIter(double x0, double y0, double eps) {
+    public static CalculationResponse solveSystemIter(Func2D f, double x0, double y0, double eps) {
         List<IterationStep> steps = new ArrayList<>();
         double x = x0, y = y0;
         int iter = 0;
 
         while (iter < MAX_ITERATIONS) {
             iter++;
-            double xNext = Functions.phiSysX(x, y);
-            double yNext = Functions.phiSysY(x, y);
+            double xNext = f.phiSysX(x, y);
+            double yNext = f.phiSysY(x, y);
 
             double dx = Math.abs(xNext - x);
             double dy = Math.abs(yNext - y);
             double maxDiff = Math.max(dx, dy);
 
             Map<String, Double> step = new LinkedHashMap<>();
-            step.put("xk", x); step.put("yk", y);
-            step.put("x(k+1)", xNext); step.put("y(k+1)", yNext);
+
+            step.put("xk", x); 
+            step.put("yk", y);
+            
+            step.put("x(k+1)", xNext);
+            step.put("y(k+1)", yNext);
+
             steps.add(new IterationStep(iter, step, maxDiff));
 
             if (maxDiff < eps) {
@@ -190,13 +196,82 @@ public class NumMethods {
 
         ResultData data = new ResultData();
         data.setSolution(new SystemSolution(x, y));
+
         data.setIterationsCount(iter);
+
         data.setFinalError(Math.max(
                 Math.abs(Functions.fSys1(x, y)),
                 Math.abs(Functions.fSys2(x, y))
         ));
+
         data.setMethod("simple_iteration");
-        data.setFunction("sys13");
+        data.setFunction(f.name());
+
+        return CalculationResponse.success(data, steps);
+    }
+
+    public static CalculationResponse solveSystemNewton(Func2D f, double x0, double y0, double eps) {
+
+        List<IterationStep> steps = new ArrayList<>();
+        double x = x0, y = y0;
+        int iter = 0;
+
+        while (iter < MAX_ITERATIONS) {
+            iter++;
+            double f1 = f.fSys1(x, y);
+            double f2 = f.fSys2(x, y);
+
+            double df1dx = f.df1dx(x, y);
+            double df1dy = f.df1dy(x, y);
+            double df2dx = f.df2dx(x, y);
+            double df2dy = f.df2dy(x, y);
+
+            double det = df1dx * df2dy - df1dy * df2dx;
+
+            if (Math.abs(det) < 1e-12) {
+                return CalculationResponse.error("Определитель Якобиана близок к нулю, метод расходится.");
+            }
+
+            // Решение системы линейных уравнений по правилу Крамера (для поправок)
+            double dx = (-f1 * df2dy + f2 * df1dy) / det;
+            double dy = (-df1dx * f2 + df2dx * f1) / det;
+
+            double xNext = x + dx;
+            double yNext = y + dy;
+
+            double maxDiff = Math.max(Math.abs(dx), Math.abs(dy));
+
+            Map<String, Double> step = new LinkedHashMap<>();
+            step.put("xk", x); 
+            step.put("yk", y);
+            step.put("deltaX", dx);
+            step.put("deltaY", dy);
+            step.put("x(k+1)", xNext);
+            step.put("y(k+1)", yNext);
+
+            steps.add(new IterationStep(iter, step, maxDiff));
+
+            if (maxDiff < eps) {
+                x = xNext; y = yNext;
+                break;
+            }
+            x = xNext; y = yNext;
+        }
+
+        if (iter >= MAX_ITERATIONS) {
+            return CalculationResponse.error("Превышен лимит итераций. Метод разошелся.");
+        }
+
+        ResultData data = new ResultData();
+        data.setSolution(new SystemSolution(x, y));
+        data.setIterationsCount(iter);
+        data.setFinalError(Math.max(
+                Math.abs(f.fSys1(x, y)),
+                Math.abs(f.fSys2(x, y))
+        ));
+        data.setMethod("newton");
+        data.setFunction(f.name());
+
         return CalculationResponse.success(data, steps);
     }
 }

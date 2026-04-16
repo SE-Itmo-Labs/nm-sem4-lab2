@@ -1,10 +1,20 @@
 package com.ssnagin.resources;
 
 import com.ssnagin.NumMethods;
-import com.ssnagin.dto.*;
+import com.ssnagin.dto.CalculationRequest;
+import com.ssnagin.dto.CalculationResponse;
+import com.ssnagin.dto.FunctionsListResponse;
+import com.ssnagin.dto.MethodsListResponse;
+import com.ssnagin.dto.ResultData;
 import com.ssnagin.math.Func1D;
+import com.ssnagin.math.Func2D;
 import com.ssnagin.math.Functions;
-import jakarta.ws.rs.*;
+
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
@@ -21,15 +31,46 @@ public class CalculationResource {
                     .entity(CalculationResponse.error("Функция и метод обязательны"))
                     .build();
 
-        if ("sys13".equals(req.getFunction())) {
+        if ("sys".equals(req.getType())) {
+
             if (req.getX0() == null || req.getY0() == null)
-                return Response.status(Response.Status.BAD_REQUEST).entity(CalculationResponse.error("Для системы нужны x0 и y0")).build();
-            CalculationResponse resp = NumMethods.solveSystemIter(req.getX0(), req.getY0(), req.getEpsilon() != null ? req.getEpsilon() : 1e-4);
+                return Response.status(Response.Status.BAD_REQUEST).entity(
+                    CalculationResponse.error("Для системы нужны x0 и y0")
+                ).build();
+
+            Func2D sysFunc = Functions.SYS_EQUATIONS.get(req.getFunction());
+            if (sysFunc == null) {
+                return Response.status(Response.Status.BAD_REQUEST).entity(
+                    CalculationResponse.error("Неизвестная система")
+                ).build();
+            }
+            
+            CalculationResponse resp;
+            if ("newton".equals(req.getMethod())) {
+                resp = NumMethods.solveSystemNewton(
+                    sysFunc,
+                    req.getX0(), 
+                    req.getY0(), 
+                    req.getEpsilon() != null ? req.getEpsilon() : 1e-4
+                );
+            } else {
+                resp = NumMethods.solveSystemIter(
+                    sysFunc,
+                    req.getX0(), 
+                    req.getY0(), 
+                    req.getEpsilon() != null ? req.getEpsilon() : 1e-4
+                );
+            }
+            
             return buildResponse(resp);
         }
 
         if (req.getIntervalA() == null || req.getIntervalB() == null)
-            return Response.status(Response.Status.BAD_REQUEST).entity(CalculationResponse.error("Нужен интервал [a, b]")).build();
+
+            return Response.status(
+                Response.Status.BAD_REQUEST).entity(CalculationResponse.error("Нужен интервал [a, b]")
+            ).build();
+
 
         if (req.getIntervalA() >= req.getIntervalB())
             return Response.status(Response.Status.BAD_REQUEST).entity(CalculationResponse.error("a должно быть < b")).build();

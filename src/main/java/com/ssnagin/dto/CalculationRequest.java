@@ -1,7 +1,7 @@
 package com.ssnagin.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import lombok.AccessLevel;
+
 import lombok.Getter;
 import lombok.Setter;
 
@@ -9,6 +9,9 @@ import lombok.Setter;
 @Setter
 public class CalculationRequest {
 
+    @JsonProperty
+    private String type; // eq или sys
+    
     @JsonProperty("function")
     private String function; // "g1", "g2", "g3" или "sys13"
 
