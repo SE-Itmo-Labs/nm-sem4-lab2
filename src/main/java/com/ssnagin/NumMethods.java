@@ -43,10 +43,10 @@ public class NumMethods {
 
     public static CalculationResponse bisection(Func1D f, double a, double b, double eps) {
 
-        int test = getRootsAmount(f, a, b, eps);
+        int amount = getRootsAmount(f, a, b, eps);
 
-        if (test != 1) {
-            return CalculationResponse.error("На интервале либо корней несколько, либо их не существует вовсе: " + test);
+        if (amount != 1) {
+            return CalculationResponse.error("На интервале либо корней несколько, либо их не существует вовсе: " + amount);
         }
 
         List<IterationStep> steps = new ArrayList<>();
@@ -56,12 +56,16 @@ public class NumMethods {
         while ((b - a) / 2.0 > eps && iter < MAX_ITERATIONS) {
             iter++;
             mid = (a + b) / 2.0;
+
             double fMid = f.apply(mid);
+            
             Map<String, Double> stepData = new LinkedHashMap<>();
+            
             stepData.put("a", a); stepData.put("b", b); stepData.put("x_mid", mid); stepData.put("f(x)", fMid);
             steps.add(new IterationStep(iter, stepData, (b - a) / 2.0));
 
             if (f.apply(a) * fMid < 0) b = mid;
+
             else a = mid;
         }
 
@@ -78,10 +82,10 @@ public class NumMethods {
 
     public static CalculationResponse secant(Func1D f, double x0, double x1, double eps) {
 
-        int test = getRootsAmount(f, x0, x1, eps);
+        int amount = getRootsAmount(f, x0, x1, eps);
 
-        if (test != 1) {
-            return CalculationResponse.error("На интервале либо корней несколько, либо их не существует вовсе: " + test);
+        if (amount != 1) {
+            return CalculationResponse.error("На интервале либо корней несколько, либо их не существует вовсе: " + amount);
         }
 
         List<IterationStep> steps = new ArrayList<>();
@@ -94,7 +98,7 @@ public class NumMethods {
             double fCurr = f.apply(xCurr);
             double denom = fCurr - fPrev;
 
-            if (Math.abs(denom) < 1e-12) return CalculationResponse.error("Деление на ноль. Точки слишком близки.");
+            if (Math.abs(denom) < 1e-12) return CalculationResponse.error("Деление на ноль. Точки слишком близко.");
 
             double xNext = xCurr - fCurr * (xCurr - xPrev) / denom;
             double diff = Math.abs(xNext - xCurr);
@@ -119,6 +123,12 @@ public class NumMethods {
     }
 
     public static CalculationResponse simpleIteration(Func1D f, double a, double b, double x0, double eps) {
+
+        int amount = getRootsAmount(f, a, b, eps);
+
+        if (amount != 1) {
+            return CalculationResponse.error("На интервале либо корней несколько, либо их не существует вовсе: " + amount);
+        }
 
         double maxDeriv = 0.0;
         int stepsScan = 1000;
